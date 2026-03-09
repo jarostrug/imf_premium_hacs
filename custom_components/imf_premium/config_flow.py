@@ -43,7 +43,6 @@ class IMFPremiumConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors = {}
 
         if user_input is not None:
-            # Try connecting
             client = AsyncModbusTcpClient(
                 user_input[CONF_HOST], port=user_input[CONF_PORT]
             )
@@ -52,9 +51,11 @@ class IMFPremiumConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 if not connected:
                     errors["base"] = "cannot_connect"
                 else:
-                    client.close()
-                    # Unique ID = host:port:slave
-                    uid = f"{user_input[CONF_HOST]}:{user_input[CONF_PORT]}:{user_input[CONF_SLAVE_ID]}"
+                    uid = (
+                        f"{user_input[CONF_HOST]}"
+                        f":{user_input[CONF_PORT]}"
+                        f":{user_input[CONF_SLAVE_ID]}"
+                    )
                     await self.async_set_unique_id(uid)
                     self._abort_if_unique_id_configured()
                     return self.async_create_entry(
@@ -63,8 +64,10 @@ class IMFPremiumConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             except Exception:  # noqa: BLE001
                 errors["base"] = "cannot_connect"
             finally:
-                if client.connected:
+                try:
                     client.close()
+                except Exception:  # noqa: BLE001
+                    pass
 
         return self.async_show_form(
             step_id="user",
@@ -74,29 +77,31 @@ class IMFPremiumConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     @staticmethod
     @callback
-    def async_get_options_flow(config_entry):
+    def async_get_options_flow(
+        config_entry: config_entries.ConfigEntry,
+    ) -> IMFPremiumOptionsFlow:
         return IMFPremiumOptionsFlow(config_entry)
 
 
 class IMFPremiumOptionsFlow(config_entries.OptionsFlow):
     """Allow changing scan interval after setup."""
 
-    def __init__(self, entry):
-        self._entry = entry
+    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
+        self._config_entry = config_entry
 
     async def async_step_init(self, user_input=None):
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
 
+        current = self._config_entry.options.get(
+            CONF_SCAN_INTERVAL,
+            self._config_entry.data.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
+        )
         schema = vol.Schema(
             {
-                vol.Required(
-                    CONF_SCAN_INTERVAL,
-                    default=self._entry.options.get(
-                        CONF_SCAN_INTERVAL,
-                        self._entry.data.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
-                    ),
-                ): vol.All(int, vol.Range(min=2, max=3600))
+                vol.Required(CONF_SCAN_INTERVAL, default=current): vol.All(
+                    int, vol.Range(min=2, max=3600)
+                )
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)
