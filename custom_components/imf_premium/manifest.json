@@ -1,0 +1,11 @@
+{
+  "domain": "imf_premium",
+  "name": "IMF Premium Inverter",
+  "version": "1.0.0",
+  "documentation": "https://github.com/your-user/imf-premium-hacs",
+  "issue_tracker": "https://github.com/your-user/imf-premium-hacs/issues",
+  "requirements": ["pymodbus==3.6.9"],
+  "codeowners": [],
+  "config_flow": true,
+  "iot_class": "local_polling"
+}

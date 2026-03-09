@@ -1,0 +1,91 @@
+# ══════════════════════════════════════════════════════════
+#  IMF Premium Inverter – Lovelace Dashboard
+#  Paste into:  Settings → Dashboards → Edit Dashboard (raw)
+#
+#  Prerequisites:
+#    1. Integration installed and configured (entity_prefix = imf_premium)
+#    2. www/imf_premium_card.js in your config/www/ folder
+#    3. Resource registered (see below or use UI)
+# ══════════════════════════════════════════════════════════
+
+# Register the custom card resource (add to configuration.yaml OR via UI):
+#
+# lovelace:
+#   resources:
+#     - url: /local/imf_premium_card.js
+#       type: module
+
+title: Pompa Studni
+views:
+  - title: Falownik
+    icon: mdi:pump
+    path: imf-premium
+    cards:
+
+      # ── PRIMARY CARD ──────────────────────────────────────────────────────
+      - type: custom:imf-premium-card
+        name: Pompa Studnia
+        entity_prefix: imf_premium      # must match your integration name slug
+        max_pressure: 10                # sensor range from U0-04 (Bar)
+
+      # ── PRESSURE HISTORY ─────────────────────────────────────────────────
+      - type: history-graph
+        title: Ciśnienie (24h)
+        hours_to_show: 24
+        entities:
+          - entity: sensor.imf_premium_feedback_pressure
+            name: Odczyt czujnika
+          - entity: sensor.imf_premium_set_pressure
+            name: Zadane
+
+      # ── FREQUENCY & CURRENT HISTORY ──────────────────────────────────────
+      - type: history-graph
+        title: Częstotliwość & Prąd (24h)
+        hours_to_show: 24
+        entities:
+          - entity: sensor.imf_premium_output_frequency
+            name: Częstotliwość (Hz)
+          - entity: sensor.imf_premium_output_current
+            name: Prąd (A)
+
+      # ── STATUS GRID ───────────────────────────────────────────────────────
+      - type: entities
+        title: Status
+        entities:
+          - entity: sensor.imf_premium_run_status
+            name: Status pracy
+            icon: mdi:pump
+          - entity: sensor.imf_premium_fault_status
+            name: Błąd aktywny
+            icon: mdi:alert-circle-outline
+          - entity: sensor.imf_premium_alarm_status
+            name: Alarm aktywny
+            icon: mdi:bell-alert-outline
+          - type: divider
+          - entity: sensor.imf_premium_inverter_temperature
+            name: Temperatura falownika
+            icon: mdi:thermometer
+          - entity: sensor.imf_premium_bus_voltage
+            name: Napięcie szyny DC
+            icon: mdi:lightning-bolt
+
+      # ── COUNTERS ──────────────────────────────────────────────────────────
+      - type: glance
+        title: Liczniki
+        columns: 2
+        entities:
+          - entity: sensor.imf_premium_accumulated_run_time
+            name: Czas pracy
+          - entity: sensor.imf_premium_accumulated_power_on_time
+            name: Czas załączenia
+
+      # ── FAULT HISTORY ─────────────────────────────────────────────────────
+      - type: entities
+        title: Historia błędów
+        entities:
+          - entity: sensor.imf_premium_last_fault
+            name: Ostatni błąd
+          - entity: sensor.imf_premium_previous_fault
+            name: Poprzedni błąd
+          - entity: sensor.imf_premium_oldest_fault
+            name: Najstarszy błąd

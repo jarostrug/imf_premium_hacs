@@ -1,0 +1,33 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Konfiguracja falownika IMF Premium",
+        "description": "Połącz się z falownikiem IMF Premium przez konwerter USR TCP232-410s (brama Modbus TCP).",
+        "data": {
+          "name": "Nazwa urządzenia",
+          "host": "Adres IP konwertera USR TCP232-410s",
+          "port": "Port TCP (domyślnie 502)",
+          "scan_interval": "Interwał odpytywania (sekundy)",
+          "slave_id": "Adres Modbus slave (U3-09 w falowniku)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nie można połączyć się z urządzeniem. Sprawdź adres IP, port i czy konwerter jest zasilony."
+    },
+    "abort": {
+      "already_configured": "To urządzenie jest już skonfigurowane."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje IMF Premium",
+        "data": {
+          "scan_interval": "Interwał odpytywania (sekundy)"
+        }
+      }
+    }
+  }
+}
